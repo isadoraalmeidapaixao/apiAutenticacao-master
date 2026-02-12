@@ -1,66 +1,35 @@
-﻿using apiAutenticacao.Data;
-using apiAutenticacao.Models;
-using apiAutenticacao.Models.DTO;
-using apiAutenticacao.Models.Response;
-using Microsoft.AspNetCore.Authorization;
+﻿using apiAutenticacao.Models.DTO;
+using apiAutenticacao.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace apiAutenticacao.Controllers
 {
-    [Route("api/enderecos")]
+    [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
     public class EnderecosController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly EnderecoService _enderecoService;
 
-        public EnderecosController(AppDbContext context)
+        public EnderecosController(EnderecoService enderecoService)
         {
-            _context = context;
+            _enderecoService = enderecoService;
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CriarEndereco([FromBody] EnderecoCreateDTO dto)
+        [HttpPost("cadastrar")]
+        public async Task<IActionResult> CadastrarEndereco(
+            [FromBody] CadastroEnderecoDTO dadosEndereco)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            // Pega o ID do usuário autenticado (do token)
-            var usuarioId = int.Parse(User.FindFirst("id")!.Value);
+            var response =
+                await _enderecoService.CadastrarEnderecoAsync(dadosEndereco);
 
-            var endereco = new Endereco
-            {
-                Cep = dto.Cep,
-                Logradouro = dto.Logradouro,
-                Numero = dto.Numero,
-                Complemento = dto.Complemento,
-                Bairro = dto.Bairro,
-                Cidade = dto.Cidade,
-                Estado = dto.Estado,
-                Pais = dto.Pais,
-                UsuarioId = usuarioId
-            };
+            if (response.Erro)
+                return BadRequest(response);
 
-            _context.Enderecos.Add(endereco);
-            await _context.SaveChangesAsync();
-
-            return Ok(new ResponseDTO<EnderecoResponseDTO>
-            {
-                Erro = false,
-                Message = "Endereço cadastrado com sucesso",
-                Data = new EnderecoResponseDTO
-                {
-                    Id = endereco.Id,
-                    Cep = endereco.CEP,
-                    Logradouro = endereco.Logradouro,
-                    Numero = endereco.Numero,
-                    Complemento = endereco.Complemento,
-                    Bairro = endereco.Bairro,
-                    Cidade = endereco.Cidade,
-                    Estado = endereco.Estado,
-                    Pais = endereco.Pais
-                }
-            });
+            return Ok(response);
         }
+
     }
 }

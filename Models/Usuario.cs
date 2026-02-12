@@ -39,8 +39,7 @@ namespace apiAutenticacao.Models
 
         }
 
-        //navegação endereços
-        public ICollection<Endereco> Enderecos { get; set; }
+        public List<Endereco> Enderecos { get; set; }
 
     }
 }

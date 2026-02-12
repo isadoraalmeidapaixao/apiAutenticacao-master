@@ -41,7 +41,6 @@ namespace apiAutenticacao.Controllers
             
             }
 
-
             return Ok(response);
 
         }
@@ -62,8 +61,6 @@ namespace apiAutenticacao.Controllers
             }
 
             return Ok(response);
-
-
 
 
         }
@@ -88,11 +85,19 @@ namespace apiAutenticacao.Controllers
 
 			return Ok(response);
 
-
-
-
 		}
 
+        [HttpGet("listar")]
+        public async Task<IActionResult> ListarUsuariosComEnderecos()
+        {
+            var usuarios = await _context.Usuarios
+                .Include(u => u.Enderecos)
+                .ToListAsync();
 
-	}
+            return Ok(usuarios);
+        }
+
+
+
+    }
 }

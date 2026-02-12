@@ -14,8 +14,10 @@ namespace apiAutenticacao
 
 
             builder.Services.AddScoped<AuthService>();
+            builder.Services.AddScoped<EnderecoService>();
 
-           
+
+
             builder.Services.AddControllers();
 
             builder.Services.AddDbContext<AppDbContext>(
