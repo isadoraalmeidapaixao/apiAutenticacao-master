@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
@@ -19,7 +20,7 @@ namespace apiAutenticacao.Models
         [StringLength(150, ErrorMessage ="O email deve ter no máximo 150 caracteres")]
         public string Email { get; set; } = string.Empty;
 
-        [JsonIgnore]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         [Required(ErrorMessage ="A senha é obrigatória")]
         [StringLength(255, ErrorMessage ="A senha deve ter no máximo 255 caracteres")]
         public string Senha { get; set; } = string.Empty;
@@ -29,8 +30,9 @@ namespace apiAutenticacao.Models
         [JsonIgnore]
         public bool Ativo { get; set; }
 
+        public List<Endereco>? Enderecos { get; set; }
 
-            public Usuario() {
+		public Usuario() {
 
             DataCadastro = DateTime.Now;
 
@@ -38,8 +40,6 @@ namespace apiAutenticacao.Models
 
 
         }
-
-        public List<Endereco> Enderecos { get; set; }
-
+    
     }
 }

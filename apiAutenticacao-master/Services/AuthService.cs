@@ -3,7 +3,6 @@ using apiAutenticacao.Models;
 using apiAutenticacao.Models.DTO;
 using apiAutenticacao.Models.Response;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
 using static BCrypt.Net.BCrypt;
 
 
@@ -11,14 +10,16 @@ namespace apiAutenticacao.Services
 {
     public class AuthService
     {
+
         private readonly AppDbContext _context;
 
 
         public AuthService(AppDbContext context) {
 
             _context = context;
-
+        
         }
+
 
         public async Task<ResponseLogin> Login(LoginDTO dadosUsuario)
         {
@@ -30,42 +31,45 @@ namespace apiAutenticacao.Services
             {
                 bool isValidPassword = Verify(dadosUsuario.Senha, usuarioEncontrado.Senha);
 
+                
+
                 if (isValidPassword)
                 {
-                    return new ResponseLogin {
-
+                    return new ResponseLogin { 
+                    
                         Erro = false,
                         Message = "Login Realizado com sucesso",
-                        Usuario = new Usuario {
-
+                        Usuario = new Usuario { 
+                        
                             Id = usuarioEncontrado.Id,
-                            Nome = usuarioEncontrado.Nome,
+							Nome = usuarioEncontrado.Nome,
                             Email = usuarioEncontrado.Email
-
+                        
                         }
 
                     };
 
                 }
 
-                return new ResponseLogin {
-
+                return new ResponseLogin { 
+                
                     Erro = true,
                     Message = "Login não realizado. Email ou senha incorretos",
-
+                    
                 };
 
             }
 
-            return new ResponseLogin {
-
+            return new ResponseLogin { 
+            
                 Erro = true,
                 Message = "Usuário não encontrado",
-
+                
             };
 
 
         }
+
         public async Task<ResponseCadastro> CadastrarUsuarioAsync(CadastroUsuarioDTO dadosUsuarioCadastro) {
 
             Usuario? usuarioExistente = await _context.Usuarios.
@@ -75,16 +79,17 @@ namespace apiAutenticacao.Services
             {
 
 
-                return new ResponseCadastro {
-
+                return new ResponseCadastro { 
+                
                     Erro = true,
                     Message = "Este email já está cadastrado no sistema"
-
+                
                 };
 
-            }
+                
+            }        
 
-            Usuario usuario = new()
+			Usuario usuario = new()
             {
 
                 Nome = dadosUsuarioCadastro.Nome,
@@ -94,63 +99,70 @@ namespace apiAutenticacao.Services
 
             };
 
-            _context.Usuarios.Update(usuario);
+            _context.Usuarios.Add(usuario);
             await _context.SaveChangesAsync();
 
-            return new ResponseCadastro {
-
+            return new ResponseCadastro { 
+            
                 Erro = false,
                 Message = "Usuário cadastrado com sucesso",
                 Usuario = usuario
+                
 
-
-            };
+            } ;
 
         }
 
-        public async Task<ResponseAlterarSenhaDTO> AlterarSenha(AlterarSenhaDTO dadosUsuarioAlterar) {
+        public async Task<ResponseAlterarSenhaDTO> AlterarSenha(AlterarSenhaDTO dadosUsuarioAlterar) { 
 
 
-            Usuario? userEncontrado = await _context.Usuarios.FirstOrDefaultAsync(usuario => usuario.Email == dadosUsuarioAlterar.Email);
+			Usuario? userEncontrado = await _context.Usuarios.FirstOrDefaultAsync(usuario => usuario.Email == dadosUsuarioAlterar.Email);
 
+			
+			if (userEncontrado != null) {
 
-            if (userEncontrado != null) {
-
-                bool isValidPasswords = Verify(dadosUsuarioAlterar.SenhaAtual, userEncontrado.Senha);
+				bool isValidPasswords = Verify(dadosUsuarioAlterar.SenhaAtual, userEncontrado.Senha);
 
                 if (!isValidPasswords)
                 {
-                    return new ResponseAlterarSenhaDTO
-                    {
+					return new ResponseAlterarSenhaDTO
+					{
 
-                        Erro = true,
-                        Message = "Senha ou email inválidos."
+						Erro = true,
+						Message = "Senha ou email inválidos."
 
-                    };
-                }
+					};
+				}
 
                 if (dadosUsuarioAlterar.NovaSenha == dadosUsuarioAlterar.ConfirmarNovaSenha)
                 {
-                    userEncontrado.Senha = HashPassword(dadosUsuarioAlterar.NovaSenha);
-                    _context.Usuarios.Update(userEncontrado);
-                    await _context.SaveChangesAsync();
-                    return new ResponseAlterarSenhaDTO {
-
+					userEncontrado.Senha = HashPassword(dadosUsuarioAlterar.NovaSenha);
+					_context.Usuarios.Update(userEncontrado);
+					await _context.SaveChangesAsync();
+					return new ResponseAlterarSenhaDTO  { 
+                    
                         Erro = false,
                         Message = "Senha alterada com sucesso"
 
-                    };
-                }
+					};
+				}
             }
-            return new ResponseAlterarSenhaDTO
-            {
+			return new ResponseAlterarSenhaDTO
+			{
 
-                Erro = true,
-                Message = "Senha não pôde ser alterada. Confira seus dados e tente novamente."
+				Erro = true,
+				Message = "Senha não pôde ser alterada. Confira seus dados e tente novamente."
 
-            };
-        }
+			};
+
+
+
+		}
+
+
+
+
+
+
     }
 }
-
-
